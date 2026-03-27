@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Correo de Bienvenida</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f3f3f3;
+        padding: 20px;
+      }
+      .container {
+        max-width: 600px;
+        margin: auto;
+        background-color: #fff;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        color: #2c3e50;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+      }
+      table,
+      th,
+      td {
+        border: 1px solid #bdc3c7;
+      }
+      th,
+      td {
+        padding: 10px;
+        text-align: left;
+      }
+      th {
+        background-color: #ecf0f1;
+      }
+      a.button {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 10px 15px;
+        background-color: #3498db;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+      }
+      a.button:hover {
+        background-color: #2980b9;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Hola {{ NOMBRE_USUARIO }}!</h1>
+      <p>
+        Este correo es enviado usando nuestro módulo de Email con template HTML.
+      </p>
+      <p>Plantilla utilizada: <strong>{{ TEMPLATE }}</strong></p>
+
+      <table>
+        <tr>
+          <th>Característica</th>
+          <th>Descripción</th>
+        </tr>
+        <tr>
+          <td>Template HTML</td>
+          <td>
+            Se puede enviar un correo usando una plantilla y reemplazar
+            variables dinámicamente.
+          </td>
+        </tr>
+        <tr>
+          <td>Body directo</td>
+          <td>
+            Si no quieres usar template, puedes enviar HTML directo desde
+            `body`.
+          </td>
+        </tr>
+      </table>
+
+      <p>Para probar, haz click en el siguiente enlace:</p>
+      <a href="https://www.google.com" class="button">Ver Ejemplo</a>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:14
+    container_name: template-db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: app_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+      dockerfile: src/app/Dockerfile
+    container_name: template-api
+    volumes:
+      - ./src:/app/src   # ✅ ESTO SÍ ES CORRECTO EN TU ESTRUCTURA
+      - ./.env.localdev:/app/.env
+      - ./config/credentials:/app/credentials
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      - PYTHONPATH=/app/src
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials/sgc-dev.json
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload
+
+volumes:
+  db_data:
