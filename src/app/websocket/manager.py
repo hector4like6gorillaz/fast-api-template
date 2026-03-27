@@ -10,9 +10,18 @@ class ConnectionManager:
         await websocket.accept()
         self.active_connections.append(websocket)
 
+        print(f"🟢 Cliente conectado. Total: {len(self.active_connections)}")
+
     def disconnect(self, websocket: WebSocket):
         if websocket in self.active_connections:
             self.active_connections.remove(websocket)
+
+        total = len(self.active_connections)
+
+        print(f"🔴 Cliente desconectado. Total: {total}")
+
+        if total == 0:
+            print("⚠️ No hay clientes conectados")
 
     async def send_personal_message(self, message: str, websocket: WebSocket):
         await websocket.send_text(message)
