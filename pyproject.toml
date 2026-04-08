@@ -1,5 +1,5 @@
 [project]
-name = "fastapi-template"
+name = "poc-realidad-alterada"
 version = "0.1.0"
 description = "Base FastAPI template for scalable backend services."
 requires-python = ">=3.12"
@@ -16,7 +16,7 @@ dependencies = [
     # --- Auth ---
     "python-jose[cryptography]==3.3.0",
     "passlib[bcrypt]==1.7.4",
-    "email-validator>=2.3.0,<3.0.0",  
+    "email-validator>=2.3.0,<3.0.0",
 
     # --- Logging ---
     "python-json-logger==3.3.0",
@@ -27,7 +27,13 @@ dependencies = [
     "asyncpg==0.31.0",
     "pg8000",
 
-    # --- Google Cloud ---
+    # --- Local Cloud (MinIO) ---
+    "minio==7.2.5",
+
+    # --- Messaging (RabbitMQ) ---
+    "aio-pika==9.4.1",
+
+    # --- Google Cloud (puedes borrar luego si quieres) ---
     "google-genai==1.54.0",
     "google-cloud-storage==3.5.0",
     "google-cloud-pubsub==2.33.0",
@@ -46,21 +52,5 @@ dependencies = [
     "pytest==8.2.2",
     "pytest-cov==5.0.0",
     "pytest-asyncio==0.23.7",
-    "asgi-lifespan==2.1.0",
+    "asgi-lifespan==2.1.0"
 ]
-
-[build-system]
-requires = ["setuptools>=61.0"]
-build-backend = "setuptools.build_meta"
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-q --doctest-modules --strict-markers"
-asyncio_mode = "auto"
-markers = [
-    "asyncio: async tests",
-]
-
-[tool.setuptools.packages.find]
-where = ["src"]
-include = ["app*"]

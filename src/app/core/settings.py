@@ -6,6 +6,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     # =========================================================
+    # 🌐 PROJECT NAME
+    # =========================================================
+    PROJECT_NAME: str = "poc-realidad-alterada"
+
+    # =========================================================
     # 🔧 CORE
     # =========================================================
     ENVIRONMENT_NAME: str = "LOCALDEV"
@@ -18,38 +23,34 @@ class Settings(BaseSettings):
     CORS_ALLOWED_ORIGINS: str = "*"
 
     # =========================================================
-    # ☁️ GCP
+    # 🪣 STORAGE / MINIO
+    # =========================================================
+    STORAGE_PROVIDER: Optional[str] = None
+    STORAGE_BUCKET: Optional[str] = None
+
+    MINIO_ENDPOINT: Optional[str] = None
+    MINIO_ACCESS_KEY: Optional[str] = None
+    MINIO_SECRET_KEY: Optional[str] = None
+    MINIO_SECURE: bool = False
+
+    # =========================================================
+    # 📬 PUB/SUB (EMULATOR / GCP)
     # =========================================================
     GCP_PROJECT_ID: Optional[str] = None
     GCP_LOCATION: Optional[str] = None
 
-    # =========================================================
-    # 📩 PUBSUB
-    # =========================================================
-    EXTRACCION_TOPIC_ID: Optional[str] = None
-    EXTRACCION_SUBSCRIPTION_ID: Optional[str] = None
+    IMAGES_TOPIC_ID: Optional[str] = None
+    IMAGES_SUBSCRIPTION_ID: Optional[str] = None
+
+    WORKER_TOPIC_ID: Optional[str] = None
+    WORKER_SUBSCRIPTION_ID: Optional[str] = None
+
+    PUBSUB_EMULATOR_HOST: Optional[str] = None
 
     # =========================================================
-    # 🪣 STORAGE
-    # =========================================================
-    CLOUDSTORAGE_ID: Optional[str] = None
-
-    # =========================================================
-    # 🗄️ DATABASE LOCAL if exist
+    # 🗄️ DATABASE LOCAL
     # =========================================================
     DATABASE_URL: Optional[str] = None
-
-    # =========================================================
-    # 🗄️ DATABASE
-    # =========================================================
-    CLOUDSQL_ID: Optional[str] = None
-    CLOUDSQL_DB_NAME: Optional[str] = None
-    CLOUDSQL_DB_SCHEMA: Optional[str] = None
-    CLOUDSQL_DB_USER: Optional[str] = None
-    CLOUDSQL_DB_PASS: Optional[SecretStr] = None
-    CLOUDSQL_DB_HOST: Optional[str] = None
-    CLOUDSQL_DB_PORT: Optional[str] = None
-    CLOUDSQL_INSTANCE_CONNECTION_NAME: Optional[str] = None
 
     # =========================================================
     # 🔐 SECURITY
@@ -58,17 +59,10 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: Optional[str] = None
 
     # =========================================================
-    # 🔑 AZURE
-    # =========================================================
-    AZURE_CLIENT_ID: Optional[str] = None
-    AZURE_JWKS_URL: Optional[str] = None
-    AZURE_JWKS_KEYS_URL: Optional[str] = None
-
-    # =========================================================
     # ✉️ EMAIL
     # =========================================================
     SMTP_PASSWORD: Optional[SecretStr] = None
-    EMAIL: Optional[str] = None  # tu Gmail o cualquier remitente
+    EMAIL: Optional[str] = None
 
     # =========================================================
     # ⚙️ CONFIG
@@ -79,25 +73,31 @@ class Settings(BaseSettings):
     )
 
     # =========================================================
-    # 🔥 VALIDACIONES SUAVES (NO ROMPEN)
+    # 🔥 VALIDACIONES SUAVES
     # =========================================================
     def log_missing(self, logger):
         missing = []
 
         logger.info(f"DATABASE_URL: {self.DATABASE_URL}")
+        logger.info(f"PUBSUB_EMULATOR_HOST: {self.PUBSUB_EMULATOR_HOST}")
+
+        if not self.DATABASE_URL:
+            missing.append("DATABASE_URL")
 
         if not self.GCP_PROJECT_ID:
             missing.append("GCP_PROJECT_ID")
 
-        if not self.CLOUDSQL_DB_NAME:
-            missing.append("CLOUDSQL_DB_NAME")
+        if not self.IMAGES_TOPIC_ID:
+            missing.append("IMAGES_TOPIC_ID")
 
-        if not self.JWT_SECRET_KEY:
-            missing.append("JWT_SECRET_KEY")
+        if not self.IMAGES_SUBSCRIPTION_ID:
+            missing.append("IMAGES_SUBSCRIPTION_ID")
 
-        # --- Email check ---
-        if not self.SMTP_PASSWORD or not self.EMAIL:
-            missing.append("SMTP_PASSWORD / EMAIL")
+        if not self.WORKER_TOPIC_ID:
+            missing.append("WORKER_TOPIC_ID")
+
+        if not self.WORKER_SUBSCRIPTION_ID:
+            missing.append("WORKER_SUBSCRIPTION_ID")
 
         if missing:
             logger.warning(f"⚠️ Missing env vars: {', '.join(missing)}")
