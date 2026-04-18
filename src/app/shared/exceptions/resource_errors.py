@@ -10,6 +10,9 @@ __all__ = [
     "NoDocumentsFoundError",
     "ConflictError",
     "EndpointNotFoundError",
+    "MessagingResourceNotFoundError",
+    "TopicNotFoundError",
+    "SubscriptionNotFoundError",
 ]
 
 
@@ -64,3 +67,39 @@ class EndpointNotFoundError(ResourceNotFoundError):
     error_code = "ENDPOINT_NOT_FOUND"
     error_message = "El endpoint solicitado no fue encontrado."
     id_error: int = 28
+
+
+# =========================================================
+# 🔥 NUEVOS ERRORES PARA PUB/SUB (INFRAESTRUCTURA)
+# =========================================================
+
+
+class MessagingResourceNotFoundError(APIException):
+    """
+    Raised when a messaging resource (topic/subscription) does not exist.
+    """
+
+    status_code = 503
+    error_code = "MESSAGING_RESOURCE_NOT_FOUND"
+    error_message = "El recurso de mensajería no existe o no está disponible."
+    id_error: int = 29
+
+
+class TopicNotFoundError(MessagingResourceNotFoundError):
+    """
+    Raised when a Pub/Sub topic does not exist.
+    """
+
+    error_code = "TOPIC_NOT_FOUND"
+    error_message = "El topic de Pub/Sub no existe."
+    id_error: int = 30
+
+
+class SubscriptionNotFoundError(MessagingResourceNotFoundError):
+    """
+    Raised when a Pub/Sub subscription does not exist.
+    """
+
+    error_code = "SUBSCRIPTION_NOT_FOUND"
+    error_message = "La suscripción de Pub/Sub no existe."
+    id_error: int = 31

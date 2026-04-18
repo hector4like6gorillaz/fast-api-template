@@ -89,7 +89,7 @@ async def lifespan(app: FastAPI):
 # 🚀 APP
 # =========================================================
 app = FastAPI(
-    title="Backend Template Pro",
+    title="Backend poc-realidad-alterada",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -114,8 +114,8 @@ app.add_middleware(
 # =========================================================
 # 🔍 Include Routers
 # =========================================================
-app.include_router(router)      # backend 
-app.include_router(ws_router)   # websocket
+app.include_router(router)  # backend
+app.include_router(ws_router)  # websocket
 
 
 # =========================================================
