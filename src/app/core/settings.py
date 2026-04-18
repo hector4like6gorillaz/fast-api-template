@@ -42,8 +42,8 @@ class Settings(BaseSettings):
     IMAGES_TOPIC_ID: Optional[str] = None
     IMAGES_SUBSCRIPTION_ID: Optional[str] = None
 
-    WORKER_TOPIC_ID: Optional[str] = None
-    WORKER_SUBSCRIPTION_ID: Optional[str] = None
+    EXAMPLE_TOPIC_ID: Optional[str] = None
+    EXAMPLE_SUBSCRIPTION_ID: Optional[str] = None
 
     PUBSUB_EMULATOR_HOST: Optional[str] = None
 
@@ -93,11 +93,11 @@ class Settings(BaseSettings):
         if not self.IMAGES_SUBSCRIPTION_ID:
             missing.append("IMAGES_SUBSCRIPTION_ID")
 
-        if not self.WORKER_TOPIC_ID:
-            missing.append("WORKER_TOPIC_ID")
+        if not self.EXAMPLE_TOPIC_ID:
+            missing.append("EXAMPLE_TOPIC_ID")
 
-        if not self.WORKER_SUBSCRIPTION_ID:
-            missing.append("WORKER_SUBSCRIPTION_ID")
+        if not self.EXAMPLE_SUBSCRIPTION_ID:
+            missing.append("EXAMPLE_SUBSCRIPTION_ID")
 
         if missing:
             logger.warning(f"⚠️ Missing env vars: {', '.join(missing)}")

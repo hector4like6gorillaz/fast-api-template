@@ -61,37 +61,6 @@ services:
     #command: uvicorn src.app.main:app --host 0.0.0.0 --port 8080 --reload
     command: uvicorn src.app.main:app --host 0.0.0.0 --port 8080 --reload --reload-dir src
 
-  worker:
-    build:
-      context: .
-      dockerfile: src/app/Dockerfile
-    container_name: pubsub-worker
-    command: python src/app/workers/pubsub_worker.py
-    volumes:
-      - .:/app
-      - ./.env.localdev:/app/.env
-    environment:
-      - PUBSUB_EMULATOR_HOST=pubsub-emulator:8085
-      - GOOGLE_CLOUD_PROJECT=poc-realidad-alterada
-      - PYTHONPATH=/app
-    depends_on:
-      - pubsub-emulator
-
-  image-worker:
-    build:
-      context: .
-      dockerfile: src/app/Dockerfile
-    container_name: image-processing-worker
-    command: python src/app/workers/image_processing_worker.py
-    volumes:
-      - .:/app
-      - ./.env.localdev:/app/.env
-    environment:
-      - PUBSUB_EMULATOR_HOST=pubsub-emulator:8085
-      - GOOGLE_CLOUD_PROJECT=poc-realidad-alterada
-      - PYTHONPATH=/app
-    depends_on:
-      - pubsub-emulator
 
 volumes:
   db_data:
