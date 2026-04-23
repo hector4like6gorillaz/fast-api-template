@@ -39,6 +39,13 @@ from .server_errors import (
     ServiceUnavailableError,
 )
 
+from .authentication_errors import (
+    AuthenticationError,
+    AzureADAuthError,
+    ForbiddenError,
+    PasswordHandlingError,
+)
+
 __all__ = [
     "APIException",
     "ConfigurationError",
@@ -57,4 +64,8 @@ __all__ = [
     "EndpointNotFoundError",
     "NoDocumentsFoundError",
     "ResourceNotFoundError",
+    "AuthenticationError",
+    "AzureADAuthError",
+    "ForbiddenError",
+    "PasswordHandlingError",
 ]

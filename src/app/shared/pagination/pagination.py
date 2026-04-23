@@ -6,8 +6,8 @@ from pydantic.generics import GenericModel
 from sqlalchemy import func, select, Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from common.exceptions.validation_errors import PaginationFormatError
-from common.schemas import PaginationParams
+from app.shared.pagination.validation_errors import PaginationFormatError
+from app.shared.pagination.user_schemas import PaginationParams
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -123,8 +123,8 @@ async def paginate(
     query: Select,
     session: AsyncSession,
     pagination: PaginationParams,
-    base_url: str,
     response_schema: Type[T],
+    base_url: str = "",
 ) -> PaginatedResult[T]:
     """
     Applies pagination to a SQLAlchemy query and returns a PaginatedResult.

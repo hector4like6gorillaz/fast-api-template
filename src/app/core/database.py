@@ -13,6 +13,7 @@ from google.cloud.sql.connector import Connector
 
 from app.core.settings import get_settings
 from app.utils.logger import get_logger
+from app.db.base import Base
 
 
 logger = get_logger()
@@ -147,6 +148,11 @@ async def init_db():
 
         logger.info("✅ Database connection OK")
 
+        # =========================================================
+        # 🏗️ ENSURE SCHEMA + TABLES (DEV ONLY)
+        # =========================================================
+        await ensure_schema_and_tables()
+
     except Exception as e:
         logger.error(f"❌ Database connection failed: {e}")
         engine = None
@@ -169,3 +175,74 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
             raise
         finally:
             await session.close()
+
+
+# =========================================================
+# 🏗️ ENSURE SCHEMA + TABLES
+# =========================================================
+async def ensure_schema_and_tables():
+    """
+    Ensures schema and tables exist.
+
+    ✔ Creates schema if not exists
+    ✔ Creates tables from SQLAlchemy models
+
+    ⚠️ Controlled by:
+        - ENVIRONMENT_NAME
+        - AUTO_CREATE_DB
+
+    ⚠️ Intended ONLY for local/dev environments
+    """
+
+    # =========================================================
+    # 🌍 ENV VALIDATION
+    # =========================================================
+    ALLOWED_ENVS = ["dev", "local", "localdev", "development"]
+
+    env = settings.ENVIRONMENT_NAME.lower()
+    auto_create = getattr(settings, "AUTO_CREATE_DB", False)
+
+    if env not in ALLOWED_ENVS:
+        logger.info("⏭️ Skipping schema/table creation (non-dev environment)")
+        return
+
+    if not auto_create:
+        logger.info("⏭️ AUTO_CREATE_DB disabled → skipping schema/table creation")
+        return
+
+    # =========================================================
+    # 🔌 ENGINE VALIDATION
+    # =========================================================
+    if not engine:
+        logger.warning("⚠️ Engine not initialized, skipping schema creation")
+        return
+
+    # =========================================================
+    # 🧱 SCHEMA VALIDATION
+    # =========================================================
+    schema = settings.DATABASE_SCHEMA
+
+    if not schema:
+        logger.warning("⚠️ DATABASE_SCHEMA is not defined → using default 'public'")
+        schema = "public"
+
+    try:
+        logger.info(f"🏗️ Ensuring schema '{schema}' exists...")
+        logger.info(f"⚙️ AUTO_CREATE_DB: {auto_create} | ENV: {env}")
+
+        async with engine.begin() as conn:
+            # =========================================================
+            # 🧱 CREATE SCHEMA
+            # =========================================================
+            await conn.execute(text(f"CREATE SCHEMA IF NOT EXISTS {schema}"))
+
+            # =========================================================
+            # 📦 CREATE TABLES
+            # =========================================================
+            await conn.run_sync(Base.metadata.create_all)
+
+        logger.info(f"✅ Schema '{schema}' & tables ready")
+
+    except Exception as e:
+        logger.error(f"❌ Error ensuring schema/tables: {e}")
+        raise

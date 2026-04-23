@@ -26,22 +26,32 @@ class Settings(BaseSettings):
     # =========================================================
     # 📩 PUBSUB
     # =========================================================
-    EXTRACCION_TOPIC_ID: Optional[str] = None
-    EXTRACCION_SUBSCRIPTION_ID: Optional[str] = None
+    PUBSUB_EMULATOR_HOST: Optional[str] = None
+
+    EXAMPLE_TOPIC_ID: Optional[str] = None
+    EXAMPLE_SUBSCRIPTION_ID: Optional[str] = None
 
     # =========================================================
-    # 🪣 STORAGE
+    # 🪣 STORAGE / MINIO
     # =========================================================
-    CLOUDSTORAGE_ID: Optional[str] = None
+    STORAGE_PROVIDER: Optional[str] = None
+    STORAGE_BUCKET: Optional[str] = None
+
+    MINIO_ENDPOINT: Optional[str] = None
+    MINIO_ACCESS_KEY: Optional[str] = None
+    MINIO_SECRET_KEY: Optional[str] = None
+    MINIO_SECURE: bool = False
 
     # =========================================================
     # 🗄️ DATABASE LOCAL if exist
     # =========================================================
     DATABASE_URL: Optional[str] = None
+    AUTO_CREATE_DB: bool = False
 
     # =========================================================
     # 🗄️ DATABASE
     # =========================================================
+    DATABASE_SCHEMA: Optional[str] = None
     CLOUDSQL_ID: Optional[str] = None
     CLOUDSQL_DB_NAME: Optional[str] = None
     CLOUDSQL_DB_SCHEMA: Optional[str] = None
@@ -55,7 +65,8 @@ class Settings(BaseSettings):
     # 🔐 SECURITY
     # =========================================================
     JWT_SECRET_KEY: Optional[SecretStr] = None
-    JWT_ALGORITHM: Optional[str] = None
+    JWT_ALGORITHM: Optional[str] = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: Optional[int] = 1440
 
     # =========================================================
     # 🔑 AZURE

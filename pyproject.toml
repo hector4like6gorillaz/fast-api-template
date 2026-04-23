@@ -27,6 +27,9 @@ dependencies = [
     "asyncpg==0.31.0",
     "pg8000",
 
+    # --- Local Cloud (MinIO) ---
+    "minio==7.2.5",
+
     # --- Google Cloud ---
     "google-genai==1.54.0",
     "google-cloud-storage==3.5.0",

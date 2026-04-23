@@ -38,6 +38,8 @@ settings.log_missing(logger)
 async def lifespan(app: FastAPI):
     logger.info("🚀 Starting API Template...")
     logger.info(f"Environment: {settings.ENVIRONMENT_NAME}")
+    logger.info(f"📦 DB Schema: {settings.DATABASE_SCHEMA}")
+    logger.info(f"⚙️ Auto create DB: {settings.AUTO_CREATE_DB}")
 
     # 🔥 INIT DB
     try:
@@ -95,6 +97,7 @@ app = FastAPI(
 )
 
 app.state.logger = logger
+app.state.settings = settings
 
 app.add_exception_handler(RequestValidationError, request_validation_exception_handler)
 app.add_exception_handler(APIException, api_exception_handler)
@@ -114,8 +117,8 @@ app.add_middleware(
 # =========================================================
 # 🔍 Include Routers
 # =========================================================
-app.include_router(router)      # backend 
-app.include_router(ws_router)   # websocket
+app.include_router(router)  # backend
+app.include_router(ws_router)  # websocket
 
 
 # =========================================================

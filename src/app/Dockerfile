@@ -10,11 +10,15 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential gcc python3-dev && \
     rm -rf /var/lib/apt/lists/*
 
-# 🔥 copiar TODO lo necesario para instalar
+# 👇 copiar metadata
 COPY pyproject.toml .
+
+# 👇 copiar src SOLO para que pip no muera
 COPY src ./src
 
-# instalar paquete
-RUN pip install --no-cache-dir .
+# 👇 instalar editable
+RUN pip install --no-cache-dir -e .
 
-CMD ["uvicorn", "src.app.main:app", "--host", "0.0.0.0", "--port", "8080", "--reload"]
+# 👇 esto se sobrescribe con volumen en runtime
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--reload", "--reload-dir", "/app/src"]
