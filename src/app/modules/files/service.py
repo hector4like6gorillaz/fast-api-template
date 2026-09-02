@@ -1,18 +1,28 @@
 import uuid
 import os
 import tempfile
-from typing import List
+from typing import List, Optional
 
 from fastapi import UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.settings import Settings
+from app.integrations.pubsub import PubSubService
+from app.integrations.storage import StorageService
 from app.modules.files.model import FileRegistry
+from app.modules.files.schemas import FilesUploadedMessage
 from app.shared.exceptions.resource_errors import TopicNotFoundError
 from app.shared.exceptions.api_error import APIException
 
 
 class FilesService:
-    def __init__(self, storage, pubsub, settings, db: AsyncSession):
+    def __init__(
+        self,
+        storage: StorageService,
+        pubsub: Optional[PubSubService],
+        settings: Settings,
+        db: AsyncSession,
+    ):
         self.storage = storage
         self.pubsub = pubsub
         self.settings = settings
@@ -86,15 +96,17 @@ class FilesService:
     # =========================================================
     # 📡 PUBSUB
     # =========================================================
-    async def _publish_event(self, topic_id: str, folder_id: str, files: List[str]):
+    async def _publish_event(
+        self, topic_id: str, folder_id: str, files: List[str]
+    ) -> None:
         if self.pubsub and files:
+            # Typed contract: see app.modules.files.schemas.FilesUploadedMessage
+            # (mirrored by workers -> worker_system.workers.example.schemas).
+            message = FilesUploadedMessage(folder_id=folder_id, files=files)
             try:
                 await self.pubsub.publish(
                     topic_id=topic_id,
-                    message={
-                        "folder_id": folder_id,
-                        "files": files,
-                    },
+                    message=message.model_dump(mode="json"),
                 )
             except Exception as e:
                 raise APIException(

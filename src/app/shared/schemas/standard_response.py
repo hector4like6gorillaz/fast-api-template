@@ -9,14 +9,14 @@ return structure for all API endpoints in the application.
 from typing import Generic, Optional, TypeVar
 
 # Third-party imports
-from pydantic.generics import GenericModel
+from pydantic import BaseModel
 
 __all__ = ["StandardResponse"]
 
 T = TypeVar("T")
 
 
-class StandardResponse(GenericModel, Generic[T]):
+class StandardResponse(BaseModel, Generic[T]):
     """
     Unified API response model for both success and error scenarios.
 

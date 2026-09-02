@@ -5,18 +5,34 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import jwt, JWTError, ExpiredSignatureError
 
-from app.core.settings import get_settings
+from app.core.settings import Settings, get_settings
 from app.modules.auth.enum.valid_roles import ValidRoles
 
 
 security = HTTPBearer()
 
 
+def _require_jwt_secret(settings: Settings) -> str:
+    """
+    Returns the configured JWT secret or raises a clear 503.
+
+    JWT auth is an optional capability of the template: it is only usable once
+    JWT_SECRET_KEY is provided. This avoids an opaque AttributeError on None.
+    """
+    if not settings.JWT_SECRET_KEY:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Autenticación JWT no configurada (falta JWT_SECRET_KEY).",
+        )
+    return settings.JWT_SECRET_KEY.get_secret_value()
+
+
 def create_access_token(
     data: dict,
-    settings,
+    settings: Settings,
     expires_delta: Optional[timedelta] = None,
 ) -> str:
+    secret = _require_jwt_secret(settings)
     to_encode = data.copy()
 
     if expires_delta is None:
@@ -29,16 +45,17 @@ def create_access_token(
 
     return jwt.encode(
         to_encode,
-        settings.JWT_SECRET_KEY.get_secret_value(),
+        secret,
         algorithm=settings.JWT_ALGORITHM,
     )
 
 
-def decode_token(token: str, settings):
+def decode_token(token: str, settings: Settings):
+    secret = _require_jwt_secret(settings)
     try:
         payload = jwt.decode(
             token,
-            settings.JWT_SECRET_KEY.get_secret_value(),
+            secret,
             algorithms=[settings.JWT_ALGORITHM],
         )
         return payload
@@ -58,7 +75,7 @@ def decode_token(token: str, settings):
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
-    settings=Depends(get_settings),
+    settings: Settings = Depends(get_settings),
 ):
     token = credentials.credentials
     return decode_token(token, settings)

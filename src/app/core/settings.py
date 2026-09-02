@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     # =========================================================
     # 🔧 CORE
     # =========================================================
+    PROJECT_NAME: str = "fastapi-template"
     ENVIRONMENT_NAME: str = "LOCALDEV"
     LOG_LEVEL: str = "DEBUG"
     DANGER_MODE: bool = True
@@ -21,13 +22,17 @@ class Settings(BaseSettings):
     # ☁️ GCP
     # =========================================================
     GCP_PROJECT_ID: Optional[str] = None
+    GOOGLE_CLOUD_PROJECT: Optional[str] = None
     GCP_LOCATION: Optional[str] = None
+    CLOUDSTORAGE_ID: Optional[str] = None
 
     # =========================================================
     # 📩 PUBSUB
     # =========================================================
     PUBSUB_EMULATOR_HOST: Optional[str] = None
 
+    # Example flow topic/subscription. Kept as first-class fields because the
+    # current worker contract depends on these exact names.
     EXAMPLE_TOPIC_ID: Optional[str] = None
     EXAMPLE_SUBSCRIPTION_ID: Optional[str] = None
 
@@ -84,36 +89,58 @@ class Settings(BaseSettings):
     # =========================================================
     # ⚙️ CONFIG
     # =========================================================
+    # When the app runs under Docker/compose the real values are injected as
+    # process environment variables (compose `env_file:`), so these files are
+    # only a convenience for running the app directly from the repo root.
+    # Missing files are ignored by pydantic-settings.
     model_config = SettingsConfigDict(
-        env_file="/app/.env",
+        env_file=("config/.env.localdev", ".env"),
+        env_file_encoding="utf-8",
         extra="ignore",
     )
 
     # =========================================================
-    # 🔥 VALIDACIONES SUAVES (NO ROMPEN)
+    # 🔥 SOFT VALIDATION (never blocks startup)
     # =========================================================
-    def log_missing(self, logger):
-        missing = []
+    def log_missing(self, logger) -> None:
+        """
+        Logs a summary of optional integrations that are not configured.
 
-        logger.info(f"DATABASE_URL: {self.DATABASE_URL}")
+        In local development these are expected to be empty: they are reported
+        at INFO level and never block startup (integrations degrade gracefully).
+        Only in a non-local environment does a missing security-critical value
+        escalate to WARNING.
+        """
+        logger.info(
+            "🗄️  DATABASE_URL: "
+            + ("set" if self.DATABASE_URL else "unset (will try Cloud SQL)")
+        )
+        logger.info(f"🌍 ENVIRONMENT_NAME: {self.ENVIRONMENT_NAME}")
 
-        if not self.GCP_PROJECT_ID:
-            missing.append("GCP_PROJECT_ID")
+        optional_integrations = {
+            "Vertex/Gemini (GCP_PROJECT_ID)": self.GCP_PROJECT_ID,
+            "Vertex/Gemini (GCP_LOCATION)": self.GCP_LOCATION,
+            "Cloud SQL (CLOUDSQL_DB_NAME)": self.CLOUDSQL_DB_NAME,
+            "Auth JWT (JWT_SECRET_KEY)": self.JWT_SECRET_KEY,
+            "Azure AD (AZURE_CLIENT_ID)": self.AZURE_CLIENT_ID,
+            "Email (EMAIL + SMTP_PASSWORD)": bool(self.EMAIL and self.SMTP_PASSWORD),
+        }
+        not_configured = [name for name, value in optional_integrations.items() if not value]
 
-        if not self.CLOUDSQL_DB_NAME:
-            missing.append("CLOUDSQL_DB_NAME")
-
-        if not self.JWT_SECRET_KEY:
-            missing.append("JWT_SECRET_KEY")
-
-        # --- Email check ---
-        if not self.SMTP_PASSWORD or not self.EMAIL:
-            missing.append("SMTP_PASSWORD / EMAIL")
-
-        if missing:
-            logger.warning(f"⚠️ Missing env vars: {', '.join(missing)}")
+        if not_configured:
+            logger.info(
+                "ℹ️  Optional integrations not configured "
+                "(safe to ignore in local dev): " + ", ".join(not_configured)
+            )
         else:
-            logger.info("✅ All critical env vars present")
+            logger.info("✅ All optional integrations configured")
+
+        local_envs = {"LOCALDEV", "LOCAL", "DEV", "DEVELOPMENT", "TEST"}
+        if self.ENVIRONMENT_NAME.upper() not in local_envs and not self.JWT_SECRET_KEY:
+            logger.warning(
+                "⚠️ JWT_SECRET_KEY is not set in a non-local environment "
+                f"({self.ENVIRONMENT_NAME})"
+            )
 
 
 # =========================================================

@@ -1,9 +1,12 @@
 import asyncio
 from fastapi import APIRouter, WebSocket
 from starlette.websockets import WebSocketDisconnect
+
+from app.utils.logger import get_logger
 from .manager import manager
 
 router = APIRouter()
+logger = get_logger()
 
 
 # Demo 0-100
@@ -18,10 +21,10 @@ async def websocket_progress(websocket: WebSocket):
             progress = (progress + 5) % 105
 
     except WebSocketDisconnect:
-        print("❌ Cliente cerró conexión (/ws/progress)")
+        logger.info("❌ Cliente cerró conexión (/ws/progress)")
 
     except Exception as e:
-        print(f"⚠️ Error en /ws/progress: {e}")
+        logger.warning(f"⚠️ Error en /ws/progress: {e}")
 
     finally:
         manager.disconnect(websocket)
@@ -34,15 +37,15 @@ async def websocket_echo(websocket: WebSocket):
     try:
         while True:
             data = await websocket.receive_text()
-            print(f"📩 Mensaje recibido: {data}")
+            logger.info(f"📩 Mensaje recibido: {data}")
 
             await manager.send_personal_message(f"Repito mensaje: {data}", websocket)
 
     except WebSocketDisconnect:
-        print("❌ Cliente cerró conexión (/ws/echo)")
+        logger.info("❌ Cliente cerró conexión (/ws/echo)")
 
     except Exception as e:
-        print(f"⚠️ Error en /ws/echo: {e}")
+        logger.warning(f"⚠️ Error en /ws/echo: {e}")
 
     finally:
         manager.disconnect(websocket)

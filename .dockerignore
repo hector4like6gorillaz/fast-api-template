@@ -1,0 +1,45 @@
+# --- VCS ---
+.git
+.gitignore
+
+# --- Python caches / build artifacts ---
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+src/*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+
+# --- Local env & secrets (real values are injected at runtime) ---
+.env
+.env.*
+config/.env
+config/.env.*
+config/credentials/*
+!config/credentials/.gitkeep
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+.DS_Store
+
+# --- Tooling / AI artifacts ---
+.gemini/
+
+# --- Docs & compose (not needed inside the image) ---
+docker-compose.yml
+README.md
+
+# --- DB dumps ---
+dumps/
+*.sql
+*.dump

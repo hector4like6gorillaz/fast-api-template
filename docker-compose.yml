@@ -1,9 +1,17 @@
-version: "3.9"
+# ==========================================================================
+# Standalone / backend-only dev compose.
+#
+# The event-driven workspace (../docker-compose.yml) is the PRIMARY
+# orchestrator: it wires Pub/Sub emulator + MinIO + shared Postgres + workers.
+# This file only brings up the API + its own Postgres for quick, isolated
+# backend work. Storage / Pub/Sub integrations degrade gracefully when not
+# reachable from here.
+# ==========================================================================
 name: backend-template-v1
 
 services:
   db:
-    image: postgres:14
+    image: postgres:17.7 # keep in sync with the workspace Postgres major
     container_name: template-db
     restart: always
     environment:
@@ -22,7 +30,7 @@ services:
     container_name: template-api
 
     env_file:
-      - ./config/.env.localdev 
+      - ./config/.env.localdev
 
     volumes:
       - ./src:/app/src

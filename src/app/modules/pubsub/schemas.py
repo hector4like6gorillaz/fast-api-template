@@ -1,24 +1,23 @@
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 from typing import Optional, Any, Dict
 from datetime import datetime
 import uuid
 
 
 class WorkerJobResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     job_type: str
-    folder_id: Optional[str]
+    folder_id: Optional[str] = None
     status: str
 
-    payload: Optional[Any]
-    result: Optional[Any]
-    error: Optional[str]
+    payload: Optional[Any] = None
+    result: Optional[Any] = None
+    error: Optional[str] = None
 
     created_at: datetime
-    processed_at: Optional[datetime]
-
-    class Config:
-        from_attributes = True
+    processed_at: Optional[datetime] = None
 
     # 🔥 FIX UUID → str
     @field_validator("id", mode="before")

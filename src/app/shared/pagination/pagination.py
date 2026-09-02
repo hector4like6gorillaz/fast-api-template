@@ -2,7 +2,6 @@ from math import ceil
 from typing import Any, Dict, Generic, List, Optional, Type, TypeVar
 
 from pydantic import BaseModel, ValidationError
-from pydantic.generics import GenericModel
 from sqlalchemy import func, select, Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,7 +11,7 @@ from app.shared.pagination.user_schemas import PaginationParams
 T = TypeVar("T", bound=BaseModel)
 
 
-class PaginatedResult(GenericModel, Generic[T]):
+class PaginatedResult(BaseModel, Generic[T]):
     """
     A generic container for paginated query results.
 

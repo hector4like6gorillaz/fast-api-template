@@ -10,7 +10,7 @@ from app.integrations.pubsub import PubSubService
 from app.integrations.storage import StorageService
 
 
-from src.app.api.router import router
+from app.api.router import router
 from fastapi.exceptions import RequestValidationError
 from fastapi import HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -105,10 +105,16 @@ app.add_exception_handler(HTTPException, http_exception_handler)
 app.add_exception_handler(Exception, generic_exception_handler)
 
 
+# CORS_ALLOWED_ORIGINS is a comma-separated list ("*" allows any origin).
+# Browsers reject wildcard origin together with credentials, so credentials are
+# only enabled when an explicit origin list is provided.
+_cors_origins = [o.strip() for o in (settings.CORS_ALLOWED_ORIGINS or "").split(",") if o.strip()]
+_cors_allow_all = _cors_origins == ["*"] or not _cors_origins
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.CORS_ALLOWED_ORIGINS],
-    allow_credentials=True,
+    allow_origins=["*"] if _cors_allow_all else _cors_origins,
+    allow_credentials=not _cors_allow_all,
     allow_methods=["*"],
     allow_headers=["*"],
 )

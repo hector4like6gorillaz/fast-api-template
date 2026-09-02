@@ -1,8 +1,10 @@
 from minio import Minio
 
+from app.core.settings import Settings
+
 
 class StorageService:
-    def __init__(self, settings):
+    def __init__(self, settings: Settings):
         self.settings = settings
         self.client = None
 

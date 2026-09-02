@@ -3,6 +3,9 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV PORT=8080
+# src-layout: the importable package is `app` under /app/src.
+# Compose also sets this; kept here so a bare `docker run` resolves imports too.
+ENV PYTHONPATH=/app/src
 
 WORKDIR /app
 

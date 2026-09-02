@@ -1,6 +1,10 @@
+from typing import Any, Dict, Optional
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.settings import Settings
+from app.integrations.pubsub import PubSubService
 from app.modules.pubsub.model import WorkerJob
 from app.shared.pagination.pagination import paginate
 from app.modules.pubsub.schemas import WorkerJobResponse
@@ -8,7 +12,7 @@ from app.shared.pagination.user_schemas import PaginationParams
 
 
 class PubSubModuleService:
-    def __init__(self, pubsub, settings=None):
+    def __init__(self, pubsub: PubSubService, settings: Optional[Settings] = None):
         self.pubsub = pubsub
         self.settings = settings
 
@@ -30,7 +34,9 @@ class PubSubModuleService:
             push_endpoint,
         )
 
-    async def publish(self, topic_id: str, payload: dict):
+    async def publish(self, topic_id: str, payload: Dict[str, Any]):
+        # Generic admin passthrough (POST /api/v1/pubsub/publish): the payload is
+        # an arbitrary JSON object by design, not the example-flow contract.
         message_id = await self.pubsub.publish(topic_id, payload)
 
         return {

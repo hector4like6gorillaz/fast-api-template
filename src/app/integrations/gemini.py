@@ -2,6 +2,7 @@ from typing import Optional
 from google.genai import Client
 from google.auth import exceptions as auth_exceptions
 
+from app.core.settings import Settings
 from app.utils.logger import get_logger
 
 
@@ -9,7 +10,7 @@ logger = get_logger()
 
 
 class GeminiService:
-    def __init__(self, settings):
+    def __init__(self, settings: Settings):
         self.settings = settings
         self.client: Optional[Client] = None
 

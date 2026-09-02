@@ -5,13 +5,14 @@ from typing import Optional, Dict, Any, List
 from google.cloud import pubsub_v1
 from google.api_core.exceptions import AlreadyExists, NotFound
 
+from app.core.settings import Settings
 from app.utils.logger import get_logger
 
 logger = get_logger()
 
 
 class PubSubService:
-    def __init__(self, settings):
+    def __init__(self, settings: Settings):
         self.settings = settings
 
         self.publisher: Optional[pubsub_v1.PublisherClient] = None
